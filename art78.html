@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>미술과 7월 일정 · 월간 캘린더</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&family=Pretendard:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#ECEAE2;
+    --line:#D3CEC0;
+    --ink:#242220;
+    --ink-soft:#5B5750;
+    --navy:#232F45;
+    --red:#B23A2F;
+    --gold:#A8752B;
+    --sage:#4F7358;
+    --card:#F8F6F0;
+    --white:#FFFDF8;
+    --weekend-bg:#E4E0D3;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    font-family:'Pretendard','Noto Serif KR',sans-serif;
+    color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:980px;
+    margin:0 auto;
+    padding:52px 24px 90px;
+  }
+
+  header{
+    position:relative;
+    padding-bottom:30px;
+    margin-bottom:40px;
+    border-bottom:3px solid var(--ink);
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    letter-spacing:.18em;
+    color:var(--red);
+    font-weight:600;
+    margin-bottom:10px;
+  }
+  h1{
+    font-family:'Noto Serif KR',serif;
+    font-weight:900;
+    font-size:clamp(28px,4.6vw,40px);
+    line-height:1.25;
+    margin:0 0 12px;
+    color:var(--navy);
+  }
+  .sub{
+    font-size:14.5px;
+    color:var(--ink-soft);
+    line-height:1.7;
+  }
+  .legend{
+    display:flex;
+    flex-wrap:wrap;
+    gap:16px;
+    margin-top:16px;
+    font-size:12px;
+    font-family:'IBM Plex Mono',monospace;
+    color:var(--ink-soft);
+  }
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .dot{width:9px;height:9px;border-radius:2px;display:inline-block;}
+  .dot.exam{background:var(--red);}
+  .dot.recruit{background:var(--gold);}
+  .dot.exhibit{background:var(--navy);}
+  .dot.brk{background:var(--sage);}
+
+  /* ===== MONTH BLOCK ===== */
+  .month{margin-bottom:52px;}
+  .month-head{
+    display:flex;
+    align-items:baseline;
+    gap:12px;
+    margin-bottom:16px;
+  }
+  .month-num{
+    font-family:'IBM Plex Mono',monospace;
+    font-size:13px;
+    color:var(--white);
+    background:var(--navy);
+    padding:4px 9px;
+    border-radius:3px;
+    font-weight:600;
+  }
+  .month-title{
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:22px;
+    color:var(--navy);
+  }
+
+  .cal{
+    border:1px solid var(--ink);
+    border-radius:8px;
+    overflow:hidden;
+    background:var(--card);
+  }
+  .dow-row{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+    background:var(--navy);
+  }
+  .dow-row div{
+    padding:9px 0;
+    text-align:center;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12px;
+    font-weight:600;
+    color:var(--white);
+    letter-spacing:.05em;
+  }
+  .dow-row div.sun{color:#E8A79F;}
+  .dow-row div.sat{color:#9FC0E8;}
+
+  .grid{
+    display:grid;
+    grid-template-columns:repeat(7,1fr);
+  }
+  .cell{
+    min-height:92px;
+    border-right:1px solid var(--line);
+    border-bottom:1px solid var(--line);
+    padding:7px 7px 8px;
+    position:relative;
+  }
+  .grid .cell:nth-child(7n){border-right:none;}
+  .cell.empty{background:repeating-linear-gradient(135deg,var(--paper),var(--paper) 6px,#E4E1D6 6px,#E4E1D6 7px);}
+  .cell.weekend{background:var(--weekend-bg);}
+  .cell.today-focus{box-shadow:inset 0 0 0 2px var(--red);}
+  .datenum{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:600;
+    font-size:12.5px;
+    color:var(--ink-soft);
+    margin-bottom:4px;
+  }
+  .cell.sun-col .datenum{color:var(--red);}
+  .cell.sat-col .datenum{color:var(--gold);}
+  .chip{
+    display:block;
+    font-size:10.5px;
+    line-height:1.4;
+    padding:2px 5px;
+    border-radius:3px;
+    margin-bottom:3px;
+    font-weight:600;
+    color:var(--white);
+  }
+  .chip.time{
+    font-family:'IBM Plex Mono',monospace;
+    font-weight:500;
+    opacity:.92;
+  }
+  .chip.exam{background:var(--red);}
+  .chip.recruit{background:var(--gold);}
+  .chip.exhibit{background:var(--navy);}
+  .chip.brk{background:var(--sage);}
+  .chip.orange{background:#E2711D;}
+  .chip.purple{background:#6B4FA0;}
+  .chip.teal{background:#1F8A8A;}
+  .chip.sky{background:#4A90D9;}
+  .chip.neon{
+    background:#D6FF3F;
+    color:#1A1A1A;
+    box-shadow:0 0 0 1px #A9CC1E, 0 0 6px rgba(214,255,63,.9);
+    font-weight:700;
+  }
+  .chip.who{
+    background:none;
+    color:var(--ink-soft);
+    font-weight:500;
+    padding:0;
+    font-size:10px;
+  }
+  .holiday-label{
+    color:var(--red);
+    font-family:'Noto Serif KR',serif;
+    font-weight:700;
+    font-size:12px;
+  }
+
+  /* ===== admin checklist ===== */
+  .checklist{
+    background:var(--navy);
+    color:var(--white);
+    border-radius:10px;
+    padding:26px 26px 22px;
+    margin-top:10px;
+  }
+  .checklist h3{
+    font-family:'Noto Serif KR',serif;
+    font-size:17px;
+    margin:0 0 14px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .checklist h3::before{
+    content:"";
+    width:8px;height:8px;
+    background:var(--red);
+    display:inline-block;
+    border-radius:2px;
+  }
+  .checklist ul{margin:0;padding:0;list-style:none;}
+  .checklist li{
+    padding:9px 0;
+    border-top:1px solid rgba(255,255,255,.14);
+    font-size:14px;
+    line-height:1.6;
+    display:flex;
+    gap:10px;
+  }
+  .checklist li:first-child{border-top:none;}
+  .checklist li::before{content:"☐";color:var(--gold);font-size:14px;flex-shrink:0;}
+
+  footer{
+    margin-top:46px;
+    padding-top:16px;
+    border-top:1px solid var(--line);
+    font-family:'IBM Plex Mono',monospace;
+    font-size:11px;
+    color:var(--ink-soft);
+  }
+
+  @media (max-width:640px){
+    .wrap{padding:34px 12px 70px;}
+    .cell{min-height:80px;padding:5px;}
+    .dow-row div{font-size:10.5px;padding:7px 0;}
+    .chip{font-size:9.5px;}
+    .datenum{font-size:11px;}
+  }
+  @media (max-width:460px){
+    .grid{font-size:9px;}
+    .cell{min-height:96px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="eyebrow">미술과 · MONTHLY CALENDAR</div>
+    <h1>7월 행정일정 · 월간 달력</h1>
+    <div class="sub">편입시험(7.6–7.8) → 방과후 채용·대학설명회(7.10) → 예혼전(7.11–7.15) → 방학(7.16~) 순으로 이어지는 일정입니다.</div>
+    <div class="legend">
+      <span><i class="dot exam"></i>편입시험</span>
+      <span><i class="dot recruit"></i>채용·설명회</span>
+      <span><i class="dot exhibit"></i>예혼전</span>
+      <span><i class="dot brk"></i>방학·휴일</span>
+      <span><i class="dot" style="background:#E2711D"></i>무용과 예술제</span>
+      <span><i class="dot" style="background:#D6FF3F;box-shadow:0 0 4px rgba(214,255,63,.9)"></i>예혼전 세팅·오픈식(강조)</span>
+    </div>
+  </header>
+
+  <!-- ================= JULY ================= -->
+  <div class="month">
+    <div class="month-head">
+      <span class="month-num">2026</span>
+      <span class="month-title">7월</span>
+    </div>
+    <div class="cal">
+      <div class="dow-row">
+        <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+      </div>
+      <div class="grid">
+
+        <!-- week 1 : 6/28 - 7/4 -->
+        <div class="cell empty weekend sun-col"><div class="datenum">28</div></div>
+        <div class="cell empty"><div class="datenum">29</div></div>
+        <div class="cell empty"><div class="datenum">30</div></div>
+        <div class="cell"><div class="datenum">1</div></div>
+        <div class="cell"><div class="datenum">2</div></div>
+        <div class="cell"><div class="datenum">3</div></div>
+        <div class="cell weekend sat-col"><div class="datenum">4</div></div>
+
+        <!-- week 2 : 7/5 - 7/11 -->
+        <div class="cell weekend sun-col"><div class="datenum">5</div></div>
+        <div class="cell today-focus"><div class="datenum">6</div>
+          <span class="chip exam">전편입 시험장 점검</span>
+          <span class="chip who">방성훈 · 임계은</span>
+        </div>
+        <div class="cell today-focus"><div class="datenum">7</div>
+          <span class="chip exam">전편입고사 09:00~12:30</span>
+          <span class="chip exam">면접(부장)</span>
+          <span class="chip orange">무용과예술제(예당) 19:00 · 방과후 1,2학년 미실시</span>
+          <span class="chip who">+1학년 선택교육과정설명회</span>
+          <span class="chip exhibit">예혼전 참여내빈 연락·확정</span>
+          <span class="chip who">방성훈</span>
+        </div>
+        <div class="cell today-focus"><div class="datenum">8</div>
+          <span class="chip purple">모의고사(3학년)</span>
+          <span class="chip exam">전편입고사 채점·집계</span>
+          <span class="chip who">각 전임 / 임계은</span>
+          <span class="chip exhibit">전공별 전시 배치 투표</span>
+          <span class="chip exhibit">가정통신문 발송</span>
+        </div>
+        <div class="cell"><div class="datenum">9</div></div>
+        <div class="cell today-focus"><div class="datenum">10</div>
+          <span class="chip recruit">채용면접·실기평가</span>
+          <span class="chip who">한국화 / 박영선</span>
+          <span class="chip purple">상명대 설명회(부장)</span>
+          <span class="chip exhibit">갤러리 기존작품 모두 철수</span>
+          <span class="chip purple">미술실기대회 출장</span>
+          <span class="chip who">임계은</span>
+        </div>
+        <div class="cell weekend sat-col today-focus"><div class="datenum">11</div>
+          <span class="chip exhibit">동문전 반납·동문회</span>
+          <span class="chip who">이병주</span>
+        </div>
+
+        <!-- week 3 : 7/12 - 7/18 -->
+        <div class="cell weekend sun-col today-focus"><div class="datenum">12</div>
+          <span class="chip recruit">방과후 접수마감</span>
+          <span class="chip who">김도이</span>
+        </div>
+        <div class="cell today-focus"><div class="datenum">13</div>
+          <span class="chip neon">예혼전 세팅</span>
+          <span class="chip who">5교시부터 · 작품 설치·도록 배부 · 2학년</span>
+        </div>
+        <div class="cell today-focus"><div class="datenum">14</div>
+          <span class="chip recruit">채용선정협의회(한국화)</span>
+          <span class="chip neon">예혼전 오픈식 15:00</span>
+        </div>
+        <div class="cell today-focus"><div class="datenum">15</div>
+          <span class="chip exhibit">예혼워크숍</span>
+          <span class="chip who">4~7교시 · 시청각실</span>
+        </div>
+        <div class="cell"><div class="datenum">16</div>
+          <span class="chip sky">1학기 방과후 종료</span>
+        </div>
+        <div class="cell"><div class="datenum">17</div>
+          <div class="holiday-label">제헌절</div>
+        </div>
+        <div class="cell weekend sat-col"><div class="datenum">18</div></div>
+
+        <!-- week 4 : 7/19 - 7/25 -->
+        <div class="cell weekend sun-col"><div class="datenum">19</div></div>
+        <div class="cell"><div class="datenum">20</div></div>
+        <div class="cell"><div class="datenum">21</div>
+          <span class="chip teal">방학식</span>
+        </div>
+        <div class="cell"><div class="datenum">22</div>
+          <span class="chip brk">여름방학 방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">23</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">24</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell weekend sat-col"><div class="datenum">25</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+
+        <!-- week 5 : 7/26 - 8/1 -->
+        <div class="cell weekend sun-col"><div class="datenum">26</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">27</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">28</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">29</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">30</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">31</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell empty weekend sat-col"><div class="datenum">1</div></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= AUGUST ================= -->
+  <div class="month">
+    <div class="month-head">
+      <span class="month-num">2026</span>
+      <span class="month-title">8월</span>
+    </div>
+    <div class="cal">
+      <div class="dow-row">
+        <div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div>
+      </div>
+      <div class="grid">
+
+        <!-- week 1 : 7/26(prev) - 8/1 -->
+        <div class="cell empty weekend sun-col"><div class="datenum">26</div></div>
+        <div class="cell empty"><div class="datenum">27</div></div>
+        <div class="cell empty"><div class="datenum">28</div></div>
+        <div class="cell empty"><div class="datenum">29</div></div>
+        <div class="cell empty"><div class="datenum">30</div></div>
+        <div class="cell empty"><div class="datenum">31</div></div>
+        <div class="cell weekend sat-col"><div class="datenum">1</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+
+        <!-- week 2 : 8/2 - 8/8 -->
+        <div class="cell weekend sun-col"><div class="datenum">2</div></div>
+        <div class="cell"><div class="datenum">3</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">4</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">5</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">6</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">7</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell weekend sat-col"><div class="datenum">8</div></div>
+
+        <!-- week 3 : 8/9 - 8/15 -->
+        <div class="cell weekend sun-col"><div class="datenum">9</div></div>
+        <div class="cell"><div class="datenum">10</div>
+          <span class="chip brk">방과후특강</span>
+        </div>
+        <div class="cell"><div class="datenum">11</div>
+          <span class="chip brk">방과후특강 종료</span>
+        </div>
+        <div class="cell"><div class="datenum">12</div></div>
+        <div class="cell"><div class="datenum">13</div></div>
+        <div class="cell"><div class="datenum">14</div></div>
+        <div class="cell weekend sat-col"><div class="datenum">15</div></div>
+
+        <!-- week 4 : 8/16 - 8/22 -->
+        <div class="cell weekend sun-col"><div class="datenum">16</div></div>
+        <div class="cell"><div class="datenum">17</div></div>
+        <div class="cell today-focus"><div class="datenum">18</div>
+          <span class="chip exhibit">개학</span>
+          <span class="chip exhibit">2학기 방과후 시작</span>
+        </div>
+        <div class="cell empty"><div class="datenum">19</div></div>
+        <div class="cell empty"><div class="datenum">20</div></div>
+        <div class="cell empty"><div class="datenum">21</div></div>
+        <div class="cell empty weekend sat-col"><div class="datenum">22</div></div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= ADMIN CHECKLIST ================= -->
+  <div class="checklist">
+    <h3>행정 마감 체크리스트 (날짜 미지정)</h3>
+    <ul>
+      <li>1학기 방과후 정산</li>
+      <li>자유수강권 1학기분 사용처리</li>
+      <li>생기부 기재</li>
+      <li>방과후특강 운영계획서 수합 (강사연수 최종정리)</li>
+      <li>1학년 전공선택 (가조사)</li>
+      <li>2학기 미술 정과·방과후 운영계획 상신 (예산확인)</li>
+    </ul>
+  </div>
+
+  <footer>
+    미술과 · 2026년 7–8월 · 회색 사선 칸은 전월/익월 날짜입니다
+  </footer>
+
+</div>
+</body>
+</html>
